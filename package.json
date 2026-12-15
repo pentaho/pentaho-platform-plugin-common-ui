@@ -30,7 +30,7 @@
     "karma-mocha-reporter": "^2.2.5",
     "karma-requirejs": "^1.1.0",
     "prettier": "^3.0.3",
-    "puppeteer": "^23.2.1",
+    "puppeteer": "^26.2.0",
     "requirejs": "~2.3.7",
     "uglify-js": "^3.17.4"
   }
