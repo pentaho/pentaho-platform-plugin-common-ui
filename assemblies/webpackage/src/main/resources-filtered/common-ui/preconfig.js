@@ -2,13 +2,14 @@
  *
  * Pentaho
  *
- * Copyright (C) 2024 by Hitachi Vantara, LLC : http://www.pentaho.com
+ * Copyright (C) 2024 - 2026 by Pentaho Canada Inc. : http://www.pentaho.com
  *
  * Use of this software is governed by the Business Source License included
  * in the LICENSE.TXT file.
  *
- * Change Date: 2029-07-20
+ * Change Date: 2030-06-15
  ******************************************************************************/
+
 
 
 /* globals requireCfg, packageInfo, getVersionedModuleId, SESSION_LOCALE, active_theme */
@@ -100,7 +101,8 @@ if(!useDebug) {
     "common-ui/jquery-i18n",
     "common-ui/jquery-pentaho-i18n",
     "common-ui/bootstrap",
-    "common-ui/underscore"
+    "common-ui/underscore",
+    "common-ui/_underscore-original"
   ].forEach(function(mid) {
     var versionMid = getVersionedModuleId(mid);
     var path = requirePaths[versionMid];

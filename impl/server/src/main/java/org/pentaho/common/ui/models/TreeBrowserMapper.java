@@ -2,13 +2,14 @@
  *
  * Pentaho
  *
- * Copyright (C) 2024 by Hitachi Vantara, LLC : http://www.pentaho.com
+ * Copyright (C) 2024 - 2026 by Pentaho Canada Inc. : http://www.pentaho.com
  *
  * Use of this software is governed by the Business Source License included
  * in the LICENSE.TXT file.
  *
- * Change Date: 2029-07-20
+ * Change Date: 2030-06-15
  ******************************************************************************/
+
 
 
 package org.pentaho.common.ui.models;
@@ -21,7 +22,7 @@ import java.util.Map;
 import java.util.Properties;
 
 import org.apache.commons.beanutils.BeanUtils;
-import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.pentaho.platform.repository2.unified.jcr.LocalizationUtil;
@@ -61,7 +62,7 @@ public class TreeBrowserMapper {
       // Map owner
       treeBrowserModel.setOwner( repositoryDto.getRepositoryFileAclDto().getOwner() );
     } catch ( Exception e ) {
-      logger.warn( ExceptionUtils.getFullStackTrace( e ) );
+      logger.warn( ExceptionUtils.getStackTrace( e ) );
     }
 
     // Map localized name

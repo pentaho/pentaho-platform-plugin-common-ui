@@ -2,13 +2,14 @@
  *
  * Pentaho
  *
- * Copyright (C) 2024 by Hitachi Vantara, LLC : http://www.pentaho.com
+ * Copyright (C) 2024 - 2026 by Pentaho Canada Inc. : http://www.pentaho.com
  *
  * Use of this software is governed by the Business Source License included
  * in the LICENSE.TXT file.
  *
- * Change Date: 2029-07-20
+ * Change Date: 2030-06-15
  ******************************************************************************/
+
 
 
 /**
@@ -101,8 +102,12 @@ define([ 'common-ui/util/util', 'cdf/components/BaseComponent',  'amd!cdf/lib/jq
         // Initialize autocomplete.
         this._createAndInitializeInputAutocompleteElement(ph, initialValue);
       } else if(initialValue !== this.getValue() && initialValue !== undefined) {
-        //Update current value
-        input.val(initialValue);
+        // PRD-6156: Occasionally, the input box was being updated while the user was still writing.
+        // Since there might be a use case where the input should be refreshed after it's creation we decided
+        // to check if the input is not focused before updating it.
+        if (!$(':focus').is(input)) {
+          input.val(initialValue);
+        }
       }
 
       // BISERVER-14512: It was a problem that suggestion of autocomplete just appear for a moment and then dissapear.

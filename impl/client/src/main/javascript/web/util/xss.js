@@ -1,18 +1,15 @@
-/*!
- * Copyright 2024 Hitachi Vantara. All rights reserved.
+/*! ******************************************************************************
  *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * Pentaho
  *
- * http://www.apache.org/licenses/LICENSE-2.0
+ * Copyright (C) 2024 - 2026 by Pentaho Canada Inc. : http://www.pentaho.com
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
+ * Use of this software is governed by the Business Source License included
+ * in the LICENSE.TXT file.
+ *
+ * Change Date: 2030-06-15
+ ******************************************************************************/
+
 
 /* Need module name as this file is loaded first as a static resource by common-ui. */
 define("common-ui/util/xss", ["common-ui/dompurify"], function(DOMPurify) {
@@ -112,6 +109,15 @@ define("common-ui/util/xss", ["common-ui/dompurify"], function(DOMPurify) {
     return !!jQuery && typeof jQuery.html === "function";
   }
 
+  // Based on lodash#isArrayLike.
+  function isLength(value) {
+    return typeof value == 'number' && value > -1 && (value % 1 === 0);
+  }
+
+  function isArrayLike(value) {
+    return value != null && isLength(value.length) && (typeof value !== "function") && (typeof value !== "string");
+  }
+
   /**
    * This module contains utilities that help in writing XSS-free code.
    * @name XssUtil
@@ -178,7 +184,8 @@ define("common-ui/util/xss", ["common-ui/dompurify"], function(DOMPurify) {
      *
      * Uses {@link #sanitizeHtml} to sanitize the given, possibly unsafe, HTML text.
      *
-     * @param {HTMLElement|jQuery} elem - The HTML element or jQuery object.
+     * @param {HTMLElement|jQuery|Array} elem - The HTML element, jQuery object, or an array or array-like of those
+     *                                          (such as HTML collections and dojo/query results).
      * @param {string} unsafeHtml - The possibly unsafe HTML text.
      * @see #sanitizeHtml
      */
@@ -188,6 +195,10 @@ define("common-ui/util/xss", ["common-ui/dompurify"], function(DOMPurify) {
         elem.innerHTML = safeHtml;
       } else if (isJQueryObject(elem)) {
         elem.html(safeHtml);
+      } else if (isArrayLike(elem)) {
+        for(let i = 0; i < elem.length; i++) {
+          xssUtil.setHtml(elem[i], safeHtml);
+        }
       } else {
         throw new Error("Invalid argument 'elem'.");
       }
@@ -196,7 +207,8 @@ define("common-ui/util/xss", ["common-ui/dompurify"], function(DOMPurify) {
     /**
      * Set's an element or jQuery object's inner HTML without sanitizing the text.
      *
-     * @param {HTMLElement|jQuery} elem - The HTML element or jQuery object.
+     * @param {HTMLElement|jQuery|Array} elem - The HTML element, jQuery object, or an array or array-like of those
+     *                                        (such as HTML collections and dojo/query results).
      * @param {string} unsafeHtml - The possibly unsafe HTML text.
      * @see #sanitizeHtml
      */
@@ -205,6 +217,10 @@ define("common-ui/util/xss", ["common-ui/dompurify"], function(DOMPurify) {
         elem.innerHTML = unsafeHtml;
       } else if (isJQueryObject(elem)) {
         elem.html(unsafeHtml);
+      } else if (isArrayLike(elem)) {
+        for(let i = 0; i < elem.length; i++) {
+          xssUtil.setHtmlUnsafe(elem[i], unsafeHtml);
+        }
       } else {
         throw new Error("Invalid argument 'elem'.");
       }
@@ -275,16 +291,6 @@ define("common-ui/util/xss", ["common-ui/dompurify"], function(DOMPurify) {
     /**
      * Writes sanitized HTML content to the document.
      *
-     * @param {Document} doc - The document object where the HTML will be written.
-     * @param {string} html - The HTML string to be sanitized and written to the document.
-     */
-    writeLine: function(doc, html) {
-      doc.writeln(xssUtil.sanitizeHtml(html));
-    },
-
-    /**
-     * Writes sanitized HTML content to the document.
-     *
      * This function sanitizes the provided HTML string to prevent XSS attacks
      * and then writes the sanitized HTML to the document.
      *
@@ -293,6 +299,29 @@ define("common-ui/util/xss", ["common-ui/dompurify"], function(DOMPurify) {
      */
     write: function(doc, html) {
       doc.write(xssUtil.sanitizeHtml(html));
+    },
+
+    /**
+     * Writes sanitized HTML content to the document.
+     *
+     * @param {Document} doc - The document object where the HTML will be written.
+     * @param {string} html - The HTML string to be sanitized and written to the document.
+     */
+    writeLine: function(doc, html) {
+      doc.writeln(xssUtil.sanitizeHtml(html));
+    },
+
+    /**
+     * Writes unsafe HTML content to the document.
+     *
+     * This function writes the provided HTML string directly to the document
+     * without sanitizing it.
+     *
+     * @param {Document} doc - The document object where the HTML will be written.
+     * @param {string} html - The HTML string to be written to the document.
+     */
+    writeLineUnsafe: function(doc, html) {
+      doc.writeln(html);
     },
 
     /**

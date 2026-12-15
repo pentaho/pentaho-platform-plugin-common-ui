@@ -1,19 +1,15 @@
-/*!
-* Copyright 2024 Hitachi Vantara.  All rights reserved.
-*
-* Licensed under the Apache License, Version 2.0 (the "License");
-* you may not use this file except in compliance with the License.
-* You may obtain a copy of the License at
-*
-* http://www.apache.org/licenses/LICENSE-2.0
-*
-* Unless required by applicable law or agreed to in writing, software
-* distributed under the License is distributed on an "AS IS" BASIS,
-* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-* See the License for the specific language governing permissions and
-* limitations under the License.
-*
-*/
+/*! ******************************************************************************
+ *
+ * Pentaho
+ *
+ * Copyright (C) 2024 - 2026 by Pentaho Canada Inc. : http://www.pentaho.com
+ *
+ * Use of this software is governed by the Business Source License included
+ * in the LICENSE.TXT file.
+ *
+ * Change Date: 2030-06-15
+ ******************************************************************************/
+
 
 define(["common-ui/util/xss", "common-ui/jquery"], function(xssUtil, $) {
 
@@ -84,25 +80,35 @@ define(["common-ui/util/xss", "common-ui/jquery"], function(xssUtil, $) {
       describe("setHtml", function () {
         it("should set sanitized HTML to an element", function () {
           const elem = document.createElement("div");
-          const unsafeHtml = "<script>alert(\"XSS\");</script>";
+          const unsafeHtml = "<script>alert(\"XSS\");</script><p>Safe Content</p>";
 
           xssUtil.setHtml(elem, unsafeHtml);
-          expect(elem.innerHTML).not.toContain("<script>");
+          expect(elem.innerHTML).toBe("<p>Safe Content</p>");
         });
 
         it("should set sanitized HTML to a jQuery object", function () {
           const elem = $("<div></div>");
-          const unsafeHtml = "<script>alert(\"XSS\");</script>";
+          const unsafeHtml = "<script>alert(\"XSS\");</script><p>Safe Content</p>";
 
           xssUtil.setHtml(elem, unsafeHtml);
-          expect(elem.html()).not.toContain("<script>");
+          expect(elem.html()).toBe("<p>Safe Content</p>");
         });
 
-        it("should throw an error for invalid element", function () {
-          const elem = {};
-          const unsafeHtml = "<script>alert(\"XSS\");</script>";
+        it("should set sanitized HTML to an array-like object", function () {
+          const elem1 = document.createElement("div");
+          const elem2 = document.createElement("div");
+          const elems = [elem1, elem2];
+          const unsafeHtml = "<script>alert(\"XSS\");</script><p>Safe Content</p>";
 
-          expect(() => xssUtil.setHtml(elem, unsafeHtml)).toThrowError("Invalid argument 'elem'.");
+          xssUtil.setHtml(elems, unsafeHtml);
+          expect(elem1.innerHTML).toBe("<p>Safe Content</p>");
+          expect(elem2.innerHTML).toBe("<p>Safe Content</p>");
+        });
+
+        it("should throw an error for invalid argument 'elem'", function () {
+          const invalidElem = {};
+          const unsafeHtml = "<script>alert(\"XSS\");</script><p>Safe Content</p>";
+          expect(() => xssUtil.setHtml(invalidElem, unsafeHtml)).toThrowError("Invalid argument 'elem'.");
         });
       });
     });
@@ -124,11 +130,21 @@ define(["common-ui/util/xss", "common-ui/jquery"], function(xssUtil, $) {
         expect(elem.html()).toBe(unsafeHtml);
       });
 
-      it("should throw an error for invalid element", function() {
-        const elem = {};
+      it("should set unsanitized HTML to an array-like object", function() {
+        const elem1 = document.createElement("div");
+        const elem2 = document.createElement("div");
+        const elems = [elem1, elem2];
         const unsafeHtml = "<div>Hello World</div>";
 
-        expect(() => xssUtil.setHtmlUnsafe(elem, unsafeHtml)).toThrowError("Invalid argument 'elem'.");
+        xssUtil.setHtmlUnsafe(elems, unsafeHtml);
+        expect(elem1.innerHTML).toBe(unsafeHtml);
+        expect(elem2.innerHTML).toBe(unsafeHtml);
+      });
+
+      it("should throw an error for invalid argument 'elem'", function() {
+        const invalidElem = {};
+        const unsafeHtml = "<div>Hello</div><script>alert('XSS');</script>";
+        expect(() => xssUtil.setHtmlUnsafe(invalidElem, unsafeHtml)).toThrowError("Invalid argument 'elem'.");
       });
     });
 
@@ -347,6 +363,24 @@ define(["common-ui/util/xss", "common-ui/jquery"], function(xssUtil, $) {
 
         xssUtil.writeLine(doc, unsafeHtml);
         expect(doc.body.innerHTML.trim()).toBe('<div>Hello<p>World</p></div>'); // Only safe HTML should remain
+      });
+    });
+
+    describe("writeLineUnsafe", function() {
+      it("should write unsafe HTML to the document", function () {
+        const doc = document.implementation.createHTMLDocument("");
+        const unsafeHtml = "<div>Hello</div><script>alert('XSS');</script>";
+
+        xssUtil.writeLineUnsafe(doc, unsafeHtml);
+        expect(doc.body.innerHTML.trim()).toBe("<div>Hello</div><script>alert('XSS');</script>");
+      });
+
+      it("should write empty string to the document", function () {
+        const doc = document.implementation.createHTMLDocument("");
+        const emptyString = "";
+
+        xssUtil.writeLineUnsafe(doc, emptyString);
+        expect(doc.body.innerHTML.trim()).toBe("");
       });
     });
 
