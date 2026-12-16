@@ -2727,8 +2727,6 @@ return /******/ (function(modules) { // webpackBootstrap
 
 	'use strict';
 
-	var _Object$keys = __webpack_require__(60)['default'];
-
 	var _interopRequireDefault = __webpack_require__(1)['default'];
 
 	var _interopRequireWildcard = __webpack_require__(3)['default'];
@@ -2749,10 +2747,6 @@ return /******/ (function(modules) { // webpackBootstrap
 
 	var Helpers = _interopRequireWildcard(_helpers);
 
-	var _exception = __webpack_require__(6);
-
-	var _exception2 = _interopRequireDefault(_exception);
-
 	var _utils = __webpack_require__(5);
 
 	exports.parser = _parser2['default'];
@@ -2763,9 +2757,6 @@ return /******/ (function(modules) { // webpackBootstrap
 	function parseWithoutProcessing(input, options) {
 	  // Just return if an already-compiled AST was passed in.
 	  if (input.type === 'Program') {
-	    // When a pre-parsed AST is passed in, validate all node values to prevent
-	    // code injection via type-confused literals.
-	    validateInputAst(input);
 	    return input;
 	  }
 
@@ -2786,58 +2777,6 @@ return /******/ (function(modules) { // webpackBootstrap
 	  var strip = new _whitespaceControl2['default'](options);
 
 	  return strip.accept(ast);
-	}
-
-	function validateInputAst(ast) {
-	  validateAstNode(ast);
-	}
-
-	function validateAstNode(node) {
-	  if (node == null) {
-	    return;
-	  }
-
-	  if (Array.isArray(node)) {
-	    node.forEach(validateAstNode);
-	    return;
-	  }
-
-	  if (typeof node !== 'object') {
-	    return;
-	  }
-
-	  if (node.type === 'PathExpression') {
-	    if (!isValidDepth(node.depth)) {
-	      throw new _exception2['default']('Invalid AST: PathExpression.depth must be an integer');
-	    }
-	    if (!Array.isArray(node.parts)) {
-	      throw new _exception2['default']('Invalid AST: PathExpression.parts must be an array');
-	    }
-	    for (var i = 0; i < node.parts.length; i++) {
-	      if (typeof node.parts[i] !== 'string') {
-	        throw new _exception2['default']('Invalid AST: PathExpression.parts must only contain strings');
-	      }
-	    }
-	  } else if (node.type === 'NumberLiteral') {
-	    if (typeof node.value !== 'number' || !isFinite(node.value)) {
-	      throw new _exception2['default']('Invalid AST: NumberLiteral.value must be a number');
-	    }
-	  } else if (node.type === 'BooleanLiteral') {
-	    if (typeof node.value !== 'boolean') {
-	      throw new _exception2['default']('Invalid AST: BooleanLiteral.value must be a boolean');
-	    }
-	  }
-
-	  _Object$keys(node).forEach(function (propertyName) {
-	    if (propertyName === 'loc') {
-	      return;
-	    }
-	    validateAstNode(node[propertyName]);
-	  });
-	}
-
-	function isValidDepth(depth) {
-	  return typeof depth === 'number' && isFinite(depth) && Math.floor(depth) === depth && depth >= 0;
 	}
 
 /***/ }),
